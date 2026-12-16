@@ -4,7 +4,7 @@ from tokenizers import Tokenizer
 
 def test_tokenizer_roundtrip():
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    tokenizer_path = os.path.join(base_dir, "tokenizer", "slm_v2_tokenizer.json")
+    tokenizer_path = os.path.join(base_dir, "slm_tokenizer", "slm_v2_tokenizer.json")
     
     if not os.path.exists(tokenizer_path):
         pytest.skip(f"Tokenizer not found at {tokenizer_path}, cannot test roundtrip yet.")

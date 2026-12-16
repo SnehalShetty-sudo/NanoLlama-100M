@@ -4,10 +4,11 @@ __pycache__/
 *$py.class
 
 # Project specific exclusions
-data/*
-!data/.gitkeep
-!data/__init__.py
-checkpoints/
+slm_data/*
+!slm_data/.gitkeep
+!slm_data/__init__.py
+!slm_data/dataset.py
+slm_checkpoints/
 wandb/
 
 # Virtual Environments
@@ -26,3 +27,6 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Clutter, unused scaffolds, and placeholder archives
+placeholders/

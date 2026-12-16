@@ -24,7 +24,7 @@ class RealMixedDataset(IterableDataset):
     def _init_tokenizer_and_streams(self):
         # Load custom tokenizer
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        tokenizer_path = os.path.join(base_dir, "tokenizer", "slm_v2_tokenizer.json")
+        tokenizer_path = os.path.join(base_dir, "slm_tokenizer", "slm_v2_tokenizer.json")
         tokenizer = Tokenizer.from_file(tokenizer_path)
 
         # 1. FineWeb-Edu (70%)

@@ -14,8 +14,8 @@ except ImportError:
 
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scripts.benchmark_throughput import DecoderTransformer
-from data.dataset import get_real_dataloader
+from slm_scripts.benchmark_throughput import DecoderTransformer
+from slm_data.dataset import get_real_dataloader
 from tokenizers import Tokenizer
 
 def generate_text(model, tokenizer, prompt_text, max_new_tokens=50, device='cuda'):
@@ -167,7 +167,7 @@ def main():
         scaler.update()
         
         if (step + 1) % args.checkpoint_every == 0:
-            os.makedirs('checkpoints', exist_ok=True)
+            os.makedirs('slm_checkpoints', exist_ok=True)
             ckpt = {
                 'model_state_dict': model.state_dict(),
                 'optimizer_state_dict': optimizer.state_dict(),
@@ -177,9 +177,9 @@ def main():
                 'args': args
             }
             # Rotate checkpoints: keep only latest and prev to avoid filling Kaggle's 20GB disk
-            latest_path = f"checkpoints/pilot_{args.model_size}_latest.pt"
-            prev_path = f"checkpoints/pilot_{args.model_size}_prev.pt"
-            tmp_path = f"checkpoints/pilot_{args.model_size}_tmp.pt"
+            latest_path = f"slm_checkpoints/pilot_{args.model_size}_latest.pt"
+            prev_path = f"slm_checkpoints/pilot_{args.model_size}_prev.pt"
+            tmp_path = f"slm_checkpoints/pilot_{args.model_size}_tmp.pt"
             
             torch.save(ckpt, tmp_path)
             if os.path.exists(latest_path):
@@ -212,8 +212,8 @@ def main():
     print(f"FINAL PEAK VRAM: {peak_vram_final:.2f} MB")
     
     # Save checkpoint
-    os.makedirs('checkpoints', exist_ok=True)
-    checkpoint_path = f"checkpoints/pilot_{args.model_size}_step{max_steps}.pt"
+    os.makedirs('slm_checkpoints', exist_ok=True)
+    checkpoint_path = f"slm_checkpoints/pilot_{args.model_size}_step{max_steps}.pt"
     ckpt = {
         'model_state_dict': model.state_dict(),
         'optimizer_state_dict': optimizer.state_dict(),

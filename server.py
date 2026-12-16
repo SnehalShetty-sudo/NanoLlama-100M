@@ -2,12 +2,12 @@
 NanoLlama inference server (FastAPI) + web front end.
 
 Run from the slm-v2 folder:
-    python server.py                                   # loads checkpoints/pilot_200M_step61035.pt
-    python server.py --checkpoint checkpoints/x.pt     # any checkpoint saved by scripts/train_pilot.py
+    python server.py                                   # loads slm_checkpoints/pilot_200M_step61035.pt
+    python server.py --checkpoint slm_checkpoints/x.pt # any checkpoint saved by slm_scripts/train_pilot.py
 Then open http://127.0.0.1:8000
 
 What this file adds on top of the existing code (the model itself is NOT changed):
-  * Loads DecoderTransformer from scripts/benchmark_throughput.py exactly like app.py does.
+  * Loads DecoderTransformer from slm_scripts/benchmark_throughput.py.
   * KV-cached decoding (forward_cached) that reuses the model's own weights and submodules.
     At startup it is checked against the plain model forward; if the two disagree the server
     falls back to the plain (uncached) forward and says so in /api/info.
@@ -33,7 +33,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.append(BASE_DIR)
 
-from scripts.benchmark_throughput import DecoderTransformer, apply_rotary_emb  # noqa: E402
+from slm_scripts.benchmark_throughput import DecoderTransformer, apply_rotary_emb  # noqa: E402
 from tokenizers import Tokenizer  # noqa: E402
 
 from fastapi import FastAPI, Request  # noqa: E402
@@ -51,7 +51,7 @@ SIZE_CONFIGS = {
 }
 MAX_CTX = 512          # RoPE tables in CausalSelfAttention are built for 512 positions
 SHIFT_KEEP = 256       # tokens kept when the window is full during generation
-WEB_DIR = os.path.join(BASE_DIR, 'web')
+WEB_DIR = os.path.join(BASE_DIR, 'slm_web')
 
 
 # ----------------------------------------------------------------------------------------
@@ -102,7 +102,7 @@ class Engine:
         self.model.to(self.device).eval()
         self.load_seconds = time.time() - t0
 
-        self.tokenizer = Tokenizer.from_file(os.path.join(BASE_DIR, 'tokenizer', 'slm_v2_tokenizer.json'))
+        self.tokenizer = Tokenizer.from_file(os.path.join(BASE_DIR, 'slm_tokenizer', 'slm_v2_tokenizer.json'))
         self.eos_id = self.tokenizer.token_to_id('<|eos|>')
         self.size, self.cfg, self.vocab_size = size, cfg, vocab_size
         self.checkpoint_file = os.path.basename(checkpoint_path)
@@ -417,7 +417,7 @@ def create_app(engine: Engine) -> FastAPI:
     def api_training():
         path = os.path.join(WEB_DIR, 'training_history.json')
         if not os.path.exists(path):
-            return JSONResponse({'error': 'web/training_history.json not found'}, status_code=404)
+            return JSONResponse({'error': 'slm_web/training_history.json not found'}, status_code=404)
         return FileResponse(path, media_type='application/json')
 
     @app.post('/api/generate')
@@ -472,7 +472,7 @@ def create_app(engine: Engine) -> FastAPI:
 
 def main():
     ap = argparse.ArgumentParser(description='NanoLlama web demo')
-    ap.add_argument('--checkpoint', default='checkpoints/pilot_200M_step61035.pt')
+    ap.add_argument('--checkpoint', default='slm_checkpoints/pilot_200M_step61035.pt')
     ap.add_argument('--model_size', default=None, choices=list(SIZE_CONFIGS), help='Normally read from the checkpoint')
     ap.add_argument('--device', default=None, help='cpu or cuda (default: cuda if available)')
     ap.add_argument('--host', default='127.0.0.1')

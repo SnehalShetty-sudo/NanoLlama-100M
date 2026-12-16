@@ -48,7 +48,7 @@ def get_stream_iterator(num_docs=10000, seed=1337):
             
         yield text
 
-def get_file_iterator(path="tokenizer/tiny.txt"):
+def get_file_iterator(path="slm_tokenizer/tiny.txt"):
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
             if line.strip():
@@ -75,15 +75,15 @@ def main():
     if args.stream:
         iterator = get_stream_iterator(num_docs=args.num_docs)
     else:
-        if os.path.exists("tokenizer/tiny.txt"):
-            iterator = get_file_iterator("tokenizer/tiny.txt")
+        if os.path.exists("slm_tokenizer/tiny.txt"):
+            iterator = get_file_iterator("slm_tokenizer/tiny.txt")
         else:
             iterator = get_stream_iterator(num_docs=args.num_docs)
             
     print("Training tokenizer...", flush=True)
     tokenizer.train_from_iterator(iterator, trainer)
     
-    save_path = "tokenizer"
+    save_path = "slm_tokenizer"
     os.makedirs(save_path, exist_ok=True)
     file_path = os.path.join(save_path, "slm_v2_tokenizer.json")
     tokenizer.save(file_path)

@@ -7,15 +7,15 @@ def run_test():
     workspace = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(workspace)
     
-    # Clean checkpoints
-    if os.path.exists('checkpoints'):
+    # Clean slm_checkpoints
+    if os.path.exists('slm_checkpoints'):
         import shutil
-        shutil.rmtree('checkpoints')
+        shutil.rmtree('slm_checkpoints')
 
     # Run for 10 steps, kill at step 4 (5th step, since 0-indexed)
     print("Starting Run 1 (initial run)...")
     p1 = subprocess.run([
-        sys.executable, 'scripts/train_pilot.py', 
+        sys.executable, 'slm_scripts/train_pilot.py', 
         '--model_size', 'test',
         '--batch_size', '2',
         '--seq_len', '32',
@@ -40,7 +40,7 @@ def run_test():
     loss1 = float(match.group(1))
     
     # Check if checkpoint exists
-    if not os.path.exists('checkpoints/pilot_test_latest.pt'):
+    if not os.path.exists('slm_checkpoints/pilot_test_latest.pt'):
         print("FAIL: Checkpoint pilot_test_latest.pt not found")
         sys.exit(1)
         
@@ -48,12 +48,12 @@ def run_test():
     
     print("Starting Run 2 (Resume)...")
     p2 = subprocess.run([
-        sys.executable, 'scripts/train_pilot.py', 
+        sys.executable, 'slm_scripts/train_pilot.py', 
         '--model_size', 'test',
         '--batch_size', '2',
         '--seq_len', '32',
         '--total_tokens', '640',
-        '--resume', 'checkpoints/pilot_test_latest.pt'
+        '--resume', 'slm_checkpoints/pilot_test_latest.pt'
     ], capture_output=True, text=True, env=dict(os.environ, WANDB_MODE='disabled'))
     
     out2 = p2.stdout

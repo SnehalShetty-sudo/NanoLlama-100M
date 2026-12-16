@@ -9,7 +9,7 @@ base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if base_dir not in sys.path:
     sys.path.append(base_dir)
 
-from scripts.benchmark_throughput import DecoderTransformer
+from slm_scripts.benchmark_throughput import DecoderTransformer
 from tokenizers import Tokenizer
 
 def load_generator(checkpoint_path, model_size='200M', device=None):
@@ -35,7 +35,7 @@ def load_generator(checkpoint_path, model_size='200M', device=None):
     model.to(device)
     model.eval()
     
-    tokenizer_path = os.path.join(base_dir, "tokenizer", "slm_v2_tokenizer.json")
+    tokenizer_path = os.path.join(base_dir, "slm_tokenizer", "slm_v2_tokenizer.json")
     tokenizer = Tokenizer.from_file(tokenizer_path)
     
     step = ckpt.get('step', 'N/A')
@@ -92,7 +92,7 @@ def generate(model, tokenizer, prompt, device, max_new_tokens=60, temp=0.75, top
 
 def main():
     parser = argparse.ArgumentParser(description="NanoLlama Inference & Text Generation")
-    parser.add_argument('--checkpoint', type=str, default='checkpoints/pilot_200M_step61035.pt')
+    parser.add_argument('--checkpoint', type=str, default='slm_checkpoints/pilot_200M_step61035.pt')
     parser.add_argument('--model_size', type=str, default='200M', choices=['10M', '100M', '200M'])
     parser.add_argument('--prompt', type=str, default=None)
     parser.add_argument('--max_tokens', type=int, default=60)
